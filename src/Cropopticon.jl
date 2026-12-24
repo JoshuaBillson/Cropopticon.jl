@@ -242,6 +242,17 @@ function enable_space_pan!(fig, axes...)
     end
 end
 
+"""
+Replace Makie's default scroll-to-zoom with one using a custom speed.
+Higher `speed` means more zoom per scroll notch.
+"""
+function set_zoom_speed!(axes...; speed=0.2f0)
+    for ax in axes
+        GLM.deregister_interaction!(ax, :scrollzoom)
+        GLM.register_interaction!(ax, :scrollzoom, GLM.Makie.ScrollZoom(speed, 10))
+    end
+end
+
 function run_labelling(config::String)
     cfg = YAML.load_file(config)
     sample_id = cfg["sample_id"] == "random" ? random_unlabelled_sample(cfg["segment_dir"], cfg["dst_dir"]) : cfg["sample_id"]
@@ -457,6 +468,7 @@ function run_labelling(naip_dir::String, cdl_dir::String, ae_dir::String, segmen
     end
     GLM.linkaxes!(axes...)
     enable_space_pan!(fig, axes...)
+    set_zoom_speed!(axes...; speed=0.2f0)
 
     GLM.colsize!(fig.layout, 1, GLM.Relative(2/3))
 
